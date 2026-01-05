@@ -1,0 +1,212 @@
+<html>
+<head>
+  <title>welcome to my ~ page</title>
+  <style type="text/css">
+    body {
+      background-color: #0f2f1f;     /* dark greenish background */
+      color: #d8f8d8;                /* soft light green text */
+      font-family: "Courier New", monospace;
+      line-height: 1.6;
+      margin: 0;
+      padding: 2rem;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .content {
+      max-width: 900px;
+    }
+
+    h1 {
+      color: #7fff7f;
+      text-shadow: 0 0 6px #3f8f3f;
+      font-size: 2rem;
+      margin-bottom: 1rem;
+    }
+
+    a {
+      color: #80ffb0;
+      text-decoration: none;
+      border-bottom: 1px dashed #80ffb0;
+      transition: color 0.2s, border-bottom 0.2s;
+    }
+
+    a:hover {
+      color: #b0ffc0;
+      border-bottom: 1px solid #b0ffc0;
+    }
+
+    p {
+      max-width: 60ch;
+      margin-bottom: 1rem;
+    }
+
+    button {
+      background-color: #1f4f2f;
+      color: #d8f8d8;
+      border: 1px solid #7fff7f;
+      border-radius: 8px;
+      padding: 0.5rem 1rem;
+      cursor: pointer;
+      font-family: inherit;
+      margin: 1rem 0;
+      transition: background 0.2s;
+    }
+
+    button:hover {
+      background-color: #2f6f3f;
+    }
+
+    .gallery {
+      margin-top: 2rem;
+    }
+
+    .month-group {
+      margin-bottom: 2rem;
+    }
+
+    .month-group h2 {
+      color: #7fff7f;
+      margin-bottom: 1rem;
+    }
+
+    .art-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+
+    .art-grid img {
+      width: 100%;
+      border-radius: 10px;
+      box-shadow: 0 0 8px rgba(0,0,0,0.5);
+      transition: transform 0.2s;
+    }
+
+    .art-grid img:hover {
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+<body>
+  <div class="content">
+    <h1>~ welcome to my fernpage ~</h1>
+    <p>Read my blogs at <a href="https://fernthao.bearblog.dev/" target="_blank">Bear Blog</a></p>
+
+    <button onclick="toggleGallery()">See my drawings, paintings, photography, sculptures, and more!</button>
+    <div id="gallery" class="gallery" style="display:none;"></div>
+  </div>
+<script>
+  // List of artworks (use artwork_array.sh to generate)
+  const artworks = [
+  "11.27.23.JPG",
+  "1.15.22.gif",
+  "11.8.22.JPG",
+  "12.2.21.gif",
+  "1.5.22.jpg",
+  "2.18.22-1.JPG",
+  "2.18.22.JPG",
+  "2.7.22.JPG",
+  "3.14.25.jpg",
+  "3.21.23-1.JPG",
+  "3.21.23-2.JPG",
+  "3.21.23-3.JPG",
+  "3.21.23-exibition.JPG",
+  "3.21.23.JPG",
+  "3.4.25.jpg",
+  "3.8.25.jpg",
+  "4.10.24.jpg",
+  "4.14.24.jpg",
+  "4.22.25.jpg",
+  "4.23.23.JPG",
+  "4.30.22.jpg",
+  "6.10.25.jpg",
+  "6.19.25.png",
+  "6.20.23.JPG",
+  "6.20.24.jpg",
+  "7.1.23.PNG",
+  "7.13.24.jpg",
+  "7.14.20.jpg",
+  "7.15.24.jpg",
+  "7.26.24-1.jpg",
+  "7.26.24.jpg",
+  "7.4.23.PNG",
+  "8.31.21.JPG",
+  "9.13.21-1.JPG",
+  "9.13.21.JPG",
+  "9.29.22.JPG",
+];
+
+  const months = [
+    "January","February","March","April","May","June",
+    "July","August","September","October","November","December"
+  ];
+
+  function parseFilename(name) {
+    // Remove suffix like "-1" or "-exhibition"
+    const base = name.split("-")[0]; 
+    const parts = base.split(".");
+    if (parts.length < 3) return null;
+
+    const month = parseInt(parts[0], 10);
+    const day   = parseInt(parts[1], 10);
+    const year  = 2000 + parseInt(parts[2], 10);
+
+    return { month, day, year, file: name };
+  }
+
+  function toggleGallery() {
+    const galleryDiv = document.getElementById("gallery");
+    if (galleryDiv.style.display === "none") {
+      galleryDiv.style.display = "block";
+      renderGallery();
+    } else {
+      galleryDiv.style.display = "none";
+      galleryDiv.innerHTML = "";
+    }
+  }
+
+  function renderGallery() {
+    const galleryDiv = document.getElementById("gallery");
+    galleryDiv.innerHTML = "";
+
+    const parsed = artworks.map(parseFilename).filter(Boolean);
+
+    // Sort reverse chronological (latest first)
+    parsed.sort((a, b) => new Date(b.year, b.month-1, b.day) - new Date(a.year, a.month-1, a.day));
+
+    // Group by year+month
+    const groups = {};
+    parsed.forEach(a => {
+      const key = `${months[a.month-1]} ${a.year}`;
+      if (!groups[key]) groups[key] = [];
+      groups[key].push(a);
+    });
+
+    // Render each group
+    for (const [monthYear, arts] of Object.entries(groups)) {
+      const section = document.createElement("div");
+      section.className = "month-group";
+
+      const h2 = document.createElement("h2");
+      h2.textContent = monthYear;
+      section.appendChild(h2);
+
+      const grid = document.createElement("div");
+      grid.className = "art-grid";
+
+      arts.forEach(a => {
+        const img = document.createElement("img");
+        img.src = `art/${a.file}`;
+        img.alt = `${a.month}/${a.day}/${a.year}`;
+        grid.appendChild(img);
+      });
+
+      section.appendChild(grid);
+      galleryDiv.appendChild(section);
+    }
+  }
+</script>
+</body>
+</html>
